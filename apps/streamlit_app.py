@@ -23,8 +23,8 @@ if str(ROOT) not in sys.path:
 import streamlit as st  # noqa: E402
 
 from kindora import (  # noqa: E402
-    biometrics, buddy, chat, diary, downloader, features, local, lock, models, moderation, persona, providers,
-    safety, sentiment, settings, theme, themegen,
+    biometrics, buddy, chat, conversation, diary, downloader, features, local, lock, models, moderation, persona,
+    providers, safety, sentiment, settings, theme, themegen,
 )
 
 st.set_page_config(page_title="Kindora", page_icon="💬", layout="wide", initial_sidebar_state="collapsed")
@@ -149,7 +149,9 @@ def init() -> None:
         "sound": bool(S.cfg.get("sound", True)),
         "voice": bool(S.cfg.get("voice", False)),
     }
-    S.msgs = []
+    # One continuous Talk conversation, restored from this computer on every
+    # visit instead of starting over with an empty session list.
+    S.msgs = conversation.load()
     S.mood = "Calm"
     S.feeling = ""
     S.vent = ""
@@ -1357,8 +1359,8 @@ def screen_brain() -> None:
         else:
             ai = {"provider": provider, info["key_field"]: typed, info["model_field"]: model}
         st.markdown(
-            '<p class="k-fine">Your messages go to this provider while you chat. Chat is never saved, '
-            "and every reply is still checked in Python before you see it.</p>",
+            '<p class="k-fine">Your messages go to this provider while you chat. The conversation is saved '
+            "on this computer only, and every reply is still checked in Python before you see it.</p>",
             unsafe_allow_html=True,
         )
     elif mode == "local":
@@ -1628,11 +1630,14 @@ RAIL_JS = """
       attributes: true, attributeFilter: ['data-kindora-buddy']
     });
   }
-  // Coming back is a full return: the small x on the buddy only hides it for
-  // this tab, so a switch that was just turned back on clears that too.
+  // Coming back is a full return: clearing the small bubble x restores the
+  // bubble, while the buddy itself is only shown or hidden by this switch.
   if (__CLEAR_PET__) {
-    try { sessionStorage.removeItem('kindora-pet-hidden'); } catch (error) {}
-    document.querySelectorAll('.k-pet').forEach(function(el){ el.style.display = ''; });
+    try {
+      sessionStorage.removeItem('kindora-pet-hidden');
+      sessionStorage.removeItem('kindora-pet-quiet');
+    } catch (error) {}
+    document.querySelectorAll('.k-pet').forEach(function(el){ el.classList.remove('quiet'); });
   }
   var saved = null;
   try { saved = localStorage.getItem(KEY); } catch (error) {}
@@ -1700,9 +1705,9 @@ def toggle_buddy() -> None:
     hidden = not buddy_hidden()
     S.cfg = settings.save({"buddy_hidden": hidden})
     if not hidden:
-        # The small x on the buddy hides it for this tab only, and this switch
-        # is the lasting way back, so it clears that too. Done in the page after
-        # the redraw: running script inside a callback is too early for it.
+        # The small x on the bubble only dismisses that line, so show buddy as
+        # well as clear any folded bubble. Done in the page after the redraw:
+        # running script inside a callback is too early for it.
         S.buddy_clear_pet = True
     sound("toggle")
 
@@ -2086,9 +2091,11 @@ def send_chat(text: str) -> None:
     level = moderation.screen(text, S.cfg)["level"]
     if level == "red":
         S.msgs.append({"role": "user", "text": text})
+        conversation.save(S.msgs)
         S.crisis = crisis_data()
         st.rerun()
     S.msgs.append({"role": "user", "text": text})
+    conversation.save(S.msgs)
     st.markdown(
         f'<div class="k-msg me"><span class="av" aria-hidden="true">🧑</span>'
         f'<div class="tx">{esc(text)}</div></div>',
@@ -2109,6 +2116,7 @@ def send_chat(text: str) -> None:
             reply = st.write_stream(stream_events(text))
     if reply:
         S.msgs.append({"role": "assistant", "text": reply})
+        conversation.save(S.msgs)
         # The buddy reads its own reply only when voice has been switched on.
         ask_voice(reply, "reply")
     if level == "amber":
@@ -3300,7 +3308,7 @@ def settings_panel_privacy(cfg: dict) -> None:
         st.markdown("### Where your words go")
         st.markdown(
             '<p class="k-fine">Local mode runs on this computer. Cloud mode sends your messages to the provider. '
-            "Chats are not saved.</p>",
+            "Your Talk conversation is saved on this computer only.</p>",
             unsafe_allow_html=True,
         )
         if "wipe-armed" not in st.session_state:
@@ -3313,8 +3321,8 @@ def settings_panel_privacy(cfg: dict) -> None:
                 st.rerun()
             st.session_state["wipe-armed"] = True
             st.warning(
-                "Press the button again to confirm. This also deletes the diary, both locks, "
-                "a background picture and every downloaded model."
+                "Press the button again to confirm. This also deletes the diary and saved conversation, "
+                "both locks, a background picture and every downloaded model."
             )
 
     with st.container(border=True, key="kcard-settings-safety"):
@@ -3896,7 +3904,7 @@ PET_LINES: dict[str, list[tuple[str, str]]] = {
     "talk": [
         ("listening", "I am listening. Short sentences are fine, even one word."),
         ("curious", "You can ask me for homework help too, not only feelings."),
-        ("listening", "Nothing in this chat is saved after you close the app."),
+        ("listening", "This conversation stays saved on this computer so you can pick it up again."),
     ],
     "diary": [
         ("listening", "Nobody else can open this. The lock asks again after five minutes."),
@@ -4087,9 +4095,16 @@ PET_JS = """
       if (home) { place(el, home.x, home.y); }
       else { settle(el); }
     }
-    if (sessionStorage.getItem('kindora-pet-hidden') === '1') { el.style.display = 'none'; }
+    // The small x on the bubble dismisses that line for this tab; it never
+    // hides the buddy. A new line from the buddy speaks up again.
+    try {
+      sessionStorage.removeItem('kindora-pet-hidden');
+      var quietLine = sessionStorage.getItem('kindora-pet-quiet') || '';
+      var line = el.querySelector('.k-pet-bubble p');
+      if (quietLine && line && line.textContent === quietLine) { el.classList.add('quiet'); }
+    } catch (error) {}
     // The switch above Settings is the lasting choice, and it is a saved setting
-    // now, so its class on the root element outranks the small x here.
+    // now, so its class on the root element outranks the bubble-only x here.
     if (document.documentElement.classList.contains('buddy-away')) { el.style.display = 'none'; }
   }
   // The drag and click handlers live on the document, not on the buddy. A rerun
@@ -4140,15 +4155,22 @@ PET_JS = """
       var el = event.target.closest('.k-pet');
       if (!el) { return; }
       if (event.target.closest('.k-pet-x')) {
-        el.style.display = 'none';
-        try { sessionStorage.setItem('kindora-pet-hidden', '1'); } catch (error) {}
+        // The x closes the speech bubble only. The buddy stays on screen and
+        // only the rail's Hide buddy switch can make it go away.
+        el.classList.add('quiet');
+        try {
+          var line = el.querySelector('.k-pet-bubble p');
+          sessionStorage.setItem('kindora-pet-quiet', line ? line.textContent : '');
+        } catch (error) {}
         return;
       }
       if (el.dataset.dragged === '1') { delete el.dataset.dragged; return; }
-      // A plain click opens the question box. Dragging still moves the buddy;
-      // a click is a person turning to it and saying something. The hidden
-      // button reruns the app where it stands, so the conversation survives;
-      // the URL is only the no-script fallback.
+      // A plain click brings the speech bubble back and opens the question box.
+      // Dragging still moves the buddy; a click is a person turning to it and
+      // saying something. The hidden button reruns the app where it stands, so
+      // the conversation survives; the URL is only the no-script fallback.
+      el.classList.remove('quiet');
+      try { sessionStorage.removeItem('kindora-pet-quiet'); } catch (error) {}
       var trigger = document.querySelector('.st-key-ask-trigger button');
       if (trigger) { trigger.click(); return; }
       try {
@@ -4215,7 +4237,7 @@ def pet_dock() -> None:
             f'<div class="k-pet say{" fresh" if fresh else ""}" role="status" aria-live="polite">'
             f'<div class="k-pet-body" aria-hidden="true">{buddy_avatar(expr, "pet-svg")}</div>'
             f'<div class="k-pet-bubble"><b>{esc(buddy_name())}</b><p>{esc(text)}</p>'
-            '<button class="k-pet-x" type="button" aria-label="Hide my buddy" title="Hide">×</button>'
+            '<button class="k-pet-x" type="button" aria-label="Hide this message" title="Hide message">×</button>'
             "</div></div>",
             unsafe_allow_html=True,
         )
@@ -4330,7 +4352,7 @@ def close_ask() -> None:
 
 
 def ask_panel() -> None:
-    """`hi im ur buddy ask me anything` - and a box to actually do it in.
+    """`Hi, I'm your buddy · I'll keep you company` - and a box to actually do it in.
 
     It is deliberately small: one line, one input, one button. The answer is
     given in Talk, where the conversation, the moderation and the safety card
@@ -4339,11 +4361,12 @@ def ask_panel() -> None:
     """
     if not ask_open():
         return
+    st.markdown('<div class="k-ask-backdrop" aria-hidden="true"></div>', unsafe_allow_html=True)
     with st.container(border=True, key="kcard-ask"):
         st.markdown(
             '<div class="k-ask">'
             f'<div class="k-ask-svg" aria-hidden="true">{buddy_avatar("curious", "ask-svg")}</div>'
-            "<div><b>hi im ur buddy ask me anything</b>"
+            "<div><b>Hi, I'm your buddy&nbsp; I'll keep you company</b>"
             '<p class="k-fine">Homework, a feeling, something you do not want to say out loud to a person '
             "yet. I will take it to Talk so the answer is kept in one place.</p></div></div>",
             unsafe_allow_html=True,

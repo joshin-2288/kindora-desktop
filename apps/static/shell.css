@@ -1668,8 +1668,27 @@ html.rail-away [data-testid="stMainBlockContainer"]{padding-left:var(--gutter)!i
 .stApp [data-testid="stVerticalBlock"]:has(>.st-key-buddy-toggle){gap:0!important}
 
 /* ---- 18j the buddy's question box -------------------------------------- */
-/* A click on the buddy brings this up where the person already is, rather than
-   moving them to another screen to ask a question about the screen they are on. */
+/* A click on the buddy brings this up in the middle of the app, with the page
+   behind it blurred, rather than moving them to another screen to ask a
+   question about the screen they are on. */
+/* Lift the page layer over the rail and buddy so the blurred backdrop covers
+   the whole app, not just the content column. */
+.stApp:has(.k-ask-backdrop) [data-testid="stMainBlockContainer"]{z-index:150!important}
+.k-ask-backdrop{
+  position:fixed;inset:0;z-index:160;
+  background:color-mix(in srgb,var(--bg) 44%,transparent);
+  -webkit-backdrop-filter:blur(12px) saturate(.9);
+  backdrop-filter:blur(12px) saturate(.9);
+  animation:askFade .22s var(--ease-out) both;
+}
+[class*="st-key-kcard-ask"][data-testid="stVerticalBlock"]{
+  position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;
+  z-index:170!important;transform:translate(-50%,-50%)!important;
+  width:min(560px,calc(100vw - 32px))!important;max-width:none!important;
+  max-height:calc(100dvh - 32px);overflow-y:auto;margin:0!important;
+  box-shadow:var(--sh-3),inset 0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent);
+  animation:askIn .32s var(--spring) both;
+}
 .k-ask{display:flex;gap:14px;align-items:center;margin:0 0 var(--s-3)}
 .k-ask b{display:block;font-size:var(--t-5);font-weight:800;color:var(--ink);letter-spacing:-.01em}
 .k-ask .k-fine{margin:2px 0 0}
@@ -1677,11 +1696,12 @@ html.rail-away [data-testid="stMainBlockContainer"]{padding-left:var(--gutter)!i
   border-radius:18px;background:var(--surface-soft);box-shadow:inset 0 0 0 1px var(--hairline)}
 .k-ask-svg .buddy-svg{width:52px;height:71px}
 [class*="st-key-kcard-ask"]>div{
-  background-color:color-mix(in srgb,var(--surface) 94%,var(--bg));
-  box-shadow:var(--sh-2),inset 0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent);
-  animation:askIn .32s var(--spring) both;
+  background-color:transparent!important;
+  box-shadow:none!important;
+  animation:none!important;
 }
-@keyframes askIn{from{opacity:0;transform:translateY(-6px) scale(.99)}}
+@keyframes askFade{from{opacity:0}}
+@keyframes askIn{from{opacity:0;transform:translate(-50%,-50%) translateY(-8px) scale(.98)}}
 @media (max-width:640px){.k-ask-svg{display:none}}
 
 /* ---- 19 responsive & preferences ---------------------------------------- */

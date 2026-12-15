@@ -32,8 +32,8 @@ is ever uploaded, and a hat replaces the handle rather than sitting on it.
 
 It can be dragged anywhere, remembers where you left it in this browser, and
 reacts to what actually happened: a saved mood, a finished quest, a saved diary
-page, a filtered reply, a heavy message. Clicking it asks **“hi im ur buddy ask
-me anything”** and opens a question box in place, so a question asked from the
+page, a filtered reply, a heavy message. Clicking it says **“Hi, I'm your buddy
+I'll keep you company”** and opens a centred question box over a blurred page, so a question asked from the
 corner is answered in Talk with the same moderation and safety routing as one
 typed there. **Hide buddy** sits in the rail just above Settings, with **Show
 buddy** in its place. It is hidden on the crisis screen. It can read its replies
@@ -275,13 +275,14 @@ Everything is under `~/.kindora` (or `KINDORA_HOME` when set):
 | --- | --- |
 | `settings.json` | profile and birthday, emergency contacts, buddy name and look, theme, provider choice, saved keys |
 | `diary.json` | diary entries, moods and days |
+| `chat.json` | one continuous Talk conversation, saved locally |
 | `lock.json` | salted hashes for the app and diary locks |
 | `models/` | downloaded local models |
 | `background.png` | an imported background picture, when one is set |
 
 Settings → Privacy → **Forget everything and start over** asks twice, then
-deletes all of it: settings, diary, both locks, downloaded models and the
-background picture. The folder itself is removed when nothing is left.
+deletes all of it: settings, diary, saved conversation, both locks, downloaded
+models and the background picture. The folder itself is removed when nothing is left.
 
 ## Tests
 

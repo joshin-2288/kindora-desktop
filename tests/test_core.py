@@ -19,7 +19,7 @@ if str(ROOT) not in sys.path:
 _TMP = tempfile.TemporaryDirectory()
 os.environ["KINDORA_HOME"] = _TMP.name
 
-from kindora import buddy, chat, features, persona, providers, safety, settings, theme, themegen  # noqa: E402
+from kindora import buddy, chat, conversation, features, persona, providers, safety, settings, theme, themegen  # noqa: E402
 
 
 class FakeChunk:
@@ -689,6 +689,7 @@ class SettingsTests(unittest.TestCase):
 
         settings.save({"buddy_name": "Lumo"})
         diary.save("Something private.")
+        conversation.save([{"role": "user", "text": "Something private."}])
         lock.set_password(lock.APP, "s3cret-word")
         folder = models.directory() / "half-a-model"
         folder.mkdir(parents=True, exist_ok=True)
@@ -698,6 +699,7 @@ class SettingsTests(unittest.TestCase):
 
         self.assertFalse(settings.SETTINGS_FILE.exists())
         self.assertFalse((settings.APP_DIR / "diary.json").exists())
+        self.assertFalse((settings.APP_DIR / "chat.json").exists())
         self.assertFalse((settings.APP_DIR / "lock.json").exists())
         self.assertFalse((settings.APP_DIR / "models").exists())
         self.assertFalse(settings.APP_DIR.exists())
@@ -807,6 +809,48 @@ class DiaryTests(unittest.TestCase):
     def test_long_text_is_capped(self) -> None:
         entry = self.diary.save("x" * (self.diary.MAX_CHARS + 500))
         self.assertEqual(len(entry["text"]), self.diary.MAX_CHARS)
+
+
+class ConversationTests(unittest.TestCase):
+    def setUp(self) -> None:
+        conversation.clear()
+
+    def tearDown(self) -> None:
+        conversation.clear()
+
+    def test_one_continuous_thread_survives_a_reload(self) -> None:
+        messages = [
+            {"role": "user", "text": "First message."},
+            {"role": "assistant", "text": "First reply."},
+            {"role": "user", "text": "Second message."},
+            {"role": "assistant", "text": "Second reply."},
+        ]
+        conversation.save(messages)
+        self.assertEqual(conversation.load(), messages)
+
+    def test_malformed_messages_are_dropped(self) -> None:
+        payload = {
+            "version": 1,
+            "messages": [
+                {"role": "user", "text": "Hello"},
+                {"role": "system", "text": "not allowed"},
+                {"role": "assistant", "text": "   "},
+                "not a message",
+                {"role": "assistant", "text": "Hi"},
+            ],
+        }
+        conversation._file().parent.mkdir(parents=True, exist_ok=True)
+        conversation._file().write_text(json.dumps(payload), encoding="utf-8")
+        self.assertEqual(
+            conversation.load(),
+            [{"role": "user", "text": "Hello"}, {"role": "assistant", "text": "Hi"}],
+        )
+
+    def test_a_missing_or_broken_file_reads_as_empty(self) -> None:
+        self.assertEqual(conversation.load(), [])
+        conversation._file().parent.mkdir(parents=True, exist_ok=True)
+        conversation._file().write_text("{not json", encoding="utf-8")
+        self.assertEqual(conversation.load(), [])
 
 
 class LockTests(unittest.TestCase):

@@ -262,6 +262,8 @@ def reset() -> None:
     _remove(SETTINGS_FILE)
     _remove(SETTINGS_FILE.with_suffix(".json.tmp"))
     _remove(APP_DIR / "diary.json")
+    _remove(APP_DIR / "chat.json")
+    _remove(APP_DIR / "chat.json.tmp")
     _remove(APP_DIR / "lock.json")
     _remove(APP_DIR / "background.png")
     shutil.rmtree(APP_DIR / "models", ignore_errors=True)

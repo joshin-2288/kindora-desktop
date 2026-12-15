@@ -285,6 +285,7 @@ assert not app.exception, [str(e) for e in app.exception]
 assert any(t.label == "Your question" for t in app.text_input), "ask box has no input"
 assert any(b.label == "Ask" for b in app.button), "ask box has no Ask button"
 assert any(b.label == "Not now" for b in app.button), "ask box has no way out"
+assert "k-ask-backdrop" in " ".join(block.value for block in app.markdown), "ask box has no blurred backdrop"
 app.session_state["ask_open"] = False
 app.run()
 assert not app.exception, [str(e) for e in app.exception]

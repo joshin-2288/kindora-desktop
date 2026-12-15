@@ -70,7 +70,7 @@ not in the model's good mood.
 | Age | same voice for everyone | age bands (child / tween / teen / adult / senior) change wording, length and how firmly it nudges to a trusted adult |
 | Privacy | cloud by default | runs on this computer by default: diary, settings and models are local files; you can use it with no key at all |
 | Focus | anything | six small, finished tools — mood, chat, diary, kind rewrite, pause-before-share, offline quests — plus an app lock and a break reminder |
-| Data | your history is the product | chats are never saved, streaks and leaderboards are deliberately absent, nothing is sent to analytics |
+| Data | your history is the product | the Talk conversation is one local file on this computer, streaks and leaderboards are deliberately absent, nothing is sent to analytics |
 
 The honest caveat to say out loud: **the model inside can still be wrong.** That
 is exactly why the checking is outside the model and written in plain Python.
@@ -288,15 +288,16 @@ What a judge can try in ten seconds:
 1. **Drag it.** Press and hold anywhere on the buddy and move it. It follows the
    pointer, lifts slightly while held, and stays where you let go — even after a
    reload, because the position is stored in this browser.
-2. **Click it, then ask it something.** It says **“hi im ur buddy ask me
-   anything”** and opens a question box where you already are. Type a question,
+2. **Click it, then ask it something.** It says **“Hi, I'm your buddy
+   I'll keep you company”** and opens a centred question box over a blurred page. Type a question,
    press **Ask**, and the answer arrives in Talk through the same moderation and
    safety routing as a typed message. **Not now** closes the box without moving
    you.
 3. **Hide it, then get it back.** **Hide buddy** sits in the rail directly above
    Settings and switches it off for good on this browser; the same switch becomes
-   **Show buddy** and brings it back. The small × on the bubble is the quick,
-   this-tab-only version. Nothing is permanent and there is no penalty.
+   **Show buddy** and brings it back. The small × on the bubble only dismisses
+   that message for this tab; the buddy itself stays until **Hide buddy** is clicked.
+   Nothing is permanent and there is no penalty.
 4. **Watch it react.** Save a mood and it says something about that; finish a
    quest and it celebrates; send a heavy message and it goes quiet and offers a
    breath and a person to call.
