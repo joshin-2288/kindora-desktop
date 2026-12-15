@@ -1,0 +1,17 @@
+# The virtualenv is 589 MB of other people's code. It is rebuilt from
+# requirements.txt and has no business in a repository.
+.venv/
+__pycache__/
+*.py[cod]
+
+# Streamlit and Python leave these behind on every run.
+.streamlit/secrets.toml
+*.log
+
+# macOS
+.DS_Store
+
+# A local profile is a person's own diary and settings. Never commit it.
+.kindora/
+diary.json
+settings.json

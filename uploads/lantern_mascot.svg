@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <!-- Handle -->
+    <path d="M190 112 V76 C190 38 218 18 256 18 C294 18 322 38 322 76 V112"
+          fill="none" stroke="#C7832D" stroke-width="17"/>
+    <path d="M190 112 V76 C190 38 218 18 256 18 C294 18 322 38 322 76 V112"
+          fill="none" stroke="#E6A13C" stroke-width="7"/>
+
+    <!-- Feet, behind the lantern body -->
+    <path d="M190 365 C180 383 163 396 145 396 C133 396 124 391 116 384"
+          fill="none" stroke="#C7832D" stroke-width="19"/>
+    <path d="M322 365 C332 383 349 396 367 396 C379 396 388 391 396 384"
+          fill="none" stroke="#C7832D" stroke-width="19"/>
+
+    <!-- Lantern outer casing -->
+    <path d="M151 119 Q256 72 361 119 Q373 124 373 139 V321
+             Q373 345 352 354 Q256 397 160 354 Q139 345 139 321 V139
+             Q139 124 151 119 Z"
+          fill="#C7832D"/>
+    <!-- Inner golden face -->
+    <path d="M157 137 Q256 95 355 137 V318
+             Q355 334 339 341 Q256 378 173 341 Q157 334 157 318 Z"
+          fill="#FFB83F"/>
+
+    <!-- Cream glow / belly -->
+    <path d="M256 345
+             C231 330 204 309 204 280
+             C204 256 218 237 239 218
+             C237 241 248 252 259 256
+             C259 232 277 208 294 190
+             C290 220 310 239 310 268
+             C310 303 284 330 256 345 Z"
+          fill="#FFE1A8"/>
+
+    <!-- Horizontal eyebrows -->
+    <path d="M174 157 H199" stroke="#29213E" stroke-width="9"/>
+    <path d="M313 157 H338" stroke="#29213E" stroke-width="9"/>
+
+    <!-- Eyes -->
+    <circle cx="198" cy="188" r="14" fill="#29213E" stroke="none"/>
+    <circle cx="314" cy="188" r="14" fill="#29213E" stroke="none"/>
+
+    <!-- Smile -->
+    <path d="M218 229 Q256 274 294 229"
+          fill="none" stroke="#29213E" stroke-width="10"/>
+  </g>
+</svg>

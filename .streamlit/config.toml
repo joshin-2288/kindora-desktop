@@ -1,0 +1,20 @@
+# Streamlit has to be told to serve apps/static. Without this every request for
+# a font under /app/static/ comes back as the app's HTML page, the browser
+# rejects it, and Kindora silently falls back to the computer's own font.
+[server]
+enableStaticServing = true
+
+# The colour Streamlit paints before the app's own stylesheet arrives. Matching
+# the default Sunset palette means a view change no longer flashes a black page
+# between one screen and the next.
+[theme]
+base = "dark"
+backgroundColor = "#241531"
+secondaryBackgroundColor = "#33253f"
+textColor = "#fff7ed"
+primaryColor = "#ffb347"
+
+# Nothing leaves this computer. Streamlit would otherwise phone home with usage
+# stats on every start.
+[browser]
+gatherUsageStats = false

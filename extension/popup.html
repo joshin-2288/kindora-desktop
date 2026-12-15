@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Kindora buddy</title>
+    <style>
+      :root {
+        --bg: #191223; --surface: rgba(255, 255, 255, .055); --surface-hi: rgba(255, 255, 255, .1);
+        --ink: #fdf6ee; --muted: rgba(253, 246, 238, .62); --hair: rgba(255, 255, 255, .14);
+        --amber: #ffb347; --good: #8fe3b0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        width: 316px; margin: 0; padding: 14px;
+        background: radial-gradient(120% 90% at 20% 0%, #332443, #191223 70%);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+        font-size: 12.5px; line-height: 1.5;
+      }
+      .head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+      .head img { width: 38px; height: 38px; }
+      .head h1 { margin: 0; font-size: 14px; letter-spacing: -.01em; }
+      .head p { margin: 1px 0 0; font-size: 11px; color: var(--muted); }
+
+      .row {
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        padding: 9px 11px; margin-bottom: 8px; border: 1px solid var(--hair);
+        border-radius: 11px; background: var(--surface);
+      }
+      .label { font-weight: 700; font-size: 12px; }
+      .sub { display: block; font-weight: 400; font-size: 10.5px; color: var(--muted); }
+
+      .switch { position: relative; width: 40px; height: 23px; flex: none; }
+      .switch input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+      .switch span {
+        position: absolute; inset: 0; border-radius: 999px; background: rgba(255, 255, 255, .16);
+        transition: background .16s ease; pointer-events: none;
+      }
+      .switch span::after {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 17px; height: 17px;
+        border-radius: 50%; background: #fff; transition: transform .16s ease;
+      }
+      .switch input:checked + span { background: var(--amber); }
+      .switch input:checked + span::after { transform: translateX(17px); }
+      .switch input:focus-visible + span { outline: 2px solid #ffcf8a; outline-offset: 2px; }
+
+      .again {
+        display: block; width: 100%; margin: 2px 0 8px; padding: 8px 10px;
+        border: 1px solid var(--hair); border-radius: 10px;
+        background: var(--surface); color: var(--ink); font: inherit; font-weight: 700;
+        cursor: pointer; text-align: center;
+      }
+      .again:hover { background: var(--surface-hi); }
+      .again[hidden] { display: none; }
+
+      .open {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        margin-top: 12px; padding: 10px 12px; border-radius: 11px;
+        background: var(--amber); color: #241531; text-decoration: none; font-weight: 800; font-size: 12.5px;
+      }
+      .open:hover { filter: brightness(1.06); }
+      .open svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+      .note { margin: 10px 0 0; font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+      .note b { color: var(--ink); font-weight: 700; }
+
+      .stats { margin-top: 10px; font-size: 11px; color: var(--muted); }
+      .stats b { color: var(--good); }
+      @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    </style>
+  </head>
+  <body>
+    <div class="head">
+      <img src="icons/icon-48.png" alt="" width="38" height="38" />
+      <div>
+        <h1>Kindora buddy</h1>
+        <p>Follows you quietly from tab to tab, and chats a little.</p>
+      </div>
+    </div>
+
+    <div class="row">
+      <label class="label" for="enabled">
+        Show the buddy
+        <span class="sub">On every ordinary web page</span>
+      </label>
+      <span class="switch">
+        <input type="checkbox" id="enabled" />
+        <span></span>
+      </span>
+    </div>
+
+    <div class="row">
+      <label class="label" for="voice">
+        Read my lines aloud
+        <span class="sub">Uses the voice on this computer</span>
+      </label>
+      <span class="switch">
+        <input type="checkbox" id="voice" />
+        <span></span>
+      </span>
+    </div>
+
+    <button class="again" id="again" type="button" hidden>Show it again on this page</button>
+
+    <div class="stats" id="stats" hidden>
+      Check-ins: <b id="checkins">0</b> · Quests done: <b id="quests">0</b>
+    </div>
+
+    <p class="note">
+      <b>Local only.</b> No account, no analytics, no network calls. Click the buddy
+      for its chat, a breathing pause, or a short quest after an hour on one site.
+      The replies are written in advance, not generated. It reads nothing on the
+      page — it only floats there, and remembers where you left it in this browser.
+      On a page where the Kindora app is open, the app's own buddy stands aside so
+      you never have two of them.
+    </p>
+
+    <a class="open" id="open" href="http://localhost:8501/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      Open Kindora
+    </a>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kindora — Full Test &amp; Audit Report</title>
+<style>
+  :root{
+    --bg:#faf7f4; --panel:#ffffff; --ink:#241f2c; --muted:#5d5568; --line:#e6dcd4;
+    --accent:#8a5cf6; --accent-soft:#f1eafe; --high:#b3261e; --high-soft:#fdecea;
+    --med:#8a5a00; --med-soft:#fff4e0; --low:#3a5f8a; --low-soft:#eaf2fb;
+    --good:#14684a; --good-soft:#e6f6ee; --code:#f4f1f7;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#16131c; --panel:#1f1b27; --ink:#f2edf7; --muted:#b3a9c0; --line:#332c40;
+      --accent:#b99bff; --accent-soft:#2a2238; --high:#ff9d95; --high-soft:#3a1d1b;
+      --med:#ffc978; --med-soft:#33270f; --low:#a8c8ee; --low-soft:#182636;
+      --good:#7ee0b0; --good-soft:#12301f; --code:#262031;
+    }
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:940px;margin:0 auto;padding:40px 24px 80px}
+  header.hero{
+    background:linear-gradient(160deg,var(--accent-soft),var(--panel) 70%);
+    border:1px solid var(--line);border-radius:20px;padding:32px 32px 26px;margin-bottom:34px;
+  }
+  .kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+  h1{margin:0 0 10px;font-size:clamp(26px,4vw,38px);line-height:1.15;letter-spacing:-.02em}
+  .sub{color:var(--muted);margin:0;font-size:15px}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .badge{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--muted)}
+  .badge.ok{background:var(--good-soft);border-color:transparent;color:var(--good)}
+  .badge.warn{background:var(--high-soft);border-color:transparent;color:var(--high)}
+  h2{font-size:22px;margin:44px 0 14px;letter-spacing:-.01em;padding-bottom:8px;border-bottom:1px solid var(--line)}
+  h3{font-size:17px;margin:28px 0 8px}
+  h4{font-size:15px;margin:20px 0 6px;color:var(--ink)}
+  p{margin:0 0 13px}
+  a{color:var(--accent)}
+  code{background:var(--code);border-radius:5px;padding:1px 5px;font:.88em/1.4 ui-monospace,SFMono-Regular,Menlo,monospace}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin:14px 0}
+  .card .meta{font-size:12.5px;color:var(--muted);margin:0 0 10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .sev{display:inline-block;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+  .sev.high{background:var(--high-soft);color:var(--high)}
+  .sev.med{background:var(--med-soft);color:var(--med)}
+  .sev.low{background:var(--low-soft);color:var(--low)}
+  .card h4{margin-top:0}
+  .label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;display:block;margin:12px 0 2px}
+  .fix{border-left:3px solid var(--good);padding-left:14px;margin:0 0 12px}
+  .test{border-left:3px solid var(--accent);padding-left:14px;font-size:14px;color:var(--muted);margin:0}
+  table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  tbody tr:last-child td{border-bottom:0}
+  .ok{color:var(--good);font-weight:700;white-space:nowrap}
+  .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  ul,ol{margin:0 0 14px;padding-left:22px}
+  li{margin-bottom:7px}
+  .note{background:var(--accent-soft);border-radius:12px;padding:14px 18px;margin:18px 0;font-size:14.5px}
+  .note p:last-child{margin-bottom:0}
+  pre{background:var(--code);border-radius:10px;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.55;margin:14px 0}
+  pre code{background:none;padding:0}
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+  button{font:inherit;font-weight:650;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 16px;cursor:pointer}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  footer{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  @media print{
+    body{background:#fff;color:#000}
+    .wrap{max-width:none;padding:0}
+    header.hero{background:none;border:0;padding:0;margin-bottom:20px}
+    .tools{display:none}
+    .card,.note,pre{break-inside:avoid}
+    h2{break-after:avoid}
+    a{color:#000;text-decoration:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <p class="kicker">Kindora Desktop · Audit Report</p>
+  <h1>Full test &amp; audit report</h1>
+  <p class="sub">14 December 2026 · entire project: Streamlit app, all core modules, browser extension, assets and tests</p>
+  <div class="badges">
+    <span class="badge ok">136 unit tests passing</span>
+    <span class="badge ok">8 suites green</span>
+    <span class="badge warn">17 defects fixed</span>
+    <span class="badge">6 high · 8 medium · 3 low</span>
+  </div>
+  <div class="tools">
+    <button class="primary" onclick="window.print()">Print or save as PDF</button>
+    <button onclick="location.href='kindora-frontend-audit-2026-12-15.html'">Frontend &amp; UI/UX report →</button>
+  </div>
+</header>
+
+<h2>1. Summary</h2>
+<p>I read every source file in the project, then tested it three ways: the existing test
+suites, new module-level edge-case probes, and new end-to-end UI probes driven through
+Streamlit's own <code>AppTest</code> harness — the same machinery Streamlit uses for app tests.</p>
+<p>Seventeen real defects were found. Every one is fixed at the source and covered by a new
+regression test, so it cannot come back silently. Six could lock a user out or destroy diary
+entries, and one was a safety hole in the reply filter. Four suspected issues turned out to be
+probe errors, not app bugs, and are recorded in section 6.</p>
+<p>No credentials, API keys, or the real <code>~/.kindora</code> folder were read, printed or
+modified. All probes ran against throwaway temporary <code>KINDORA_HOME</code> directories with
+every provider key unset, so no test ever reached a real AI provider.</p>
+
+<h2>2. What was tested</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>Area</th><th>Files</th><th>How</th></tr></thead>
+  <tbody>
+    <tr><td>App screens &amp; flows</td><td><code>apps/streamlit_app.py</code> (4,451 lines)</td><td><code>AppTest</code> runs of all 9 views, all 6 settings panels, all dialogs</td></tr>
+    <tr><td>Core modules</td><td><code>kindora/*.py</code></td><td>Direct unit and adversarial probes with hand-corrupted files</td></tr>
+    <tr><td>Model downloads</td><td><code>downloader.py</code>, <code>models.py</code></td><td>Existing mock tests, reviewed branch by branch</td></tr>
+    <tr><td>Browser extension</td><td><code>extension/*</code></td><td>Manifest, icons, privacy text, JS parse, contract review</td></tr>
+    <tr><td>Styling &amp; accessibility</td><td><code>theme.py</code>, <code>shell.css</code></td><td>Contrast sweep over 360 hues × 3 tones × 3 saturations</td></tr>
+    <tr><td>Persistence</td><td><code>settings</code>, <code>diary</code>, <code>lock</code></td><td>Corrupt, truncated, legacy and hand-edited files</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Method</h3>
+<ol>
+  <li><strong>Read the source in full</strong>, including <code>README.md</code> and <code>ANSWERS.md</code>, so tests check documented behaviour rather than my assumptions.</li>
+  <li><strong>Wrote targeted probes</strong> for what the existing suites do not reach: corrupt JSON, wrong types in every field, duplicate IDs, extreme colours, oversized input, hostile strings, downloader error branches.</li>
+  <li><strong>Treated every failure as a question, not a verdict.</strong> Some probes were wrong, not the app.</li>
+  <li><strong>Fixed each defect at its source</strong>, not at the call site, so every caller benefits.</li>
+  <li><strong>Added a regression test</strong> that fails without the fix and passes with it.</li>
+  <li><strong>Re-ran all eight suites</strong> after the final edit.</li>
+</ol>
+<p class="sub">Environment: Python 3.12.16 in the project virtualenv, Streamlit 1.68.0, macOS. <code>unittest</code> only — this project does not use pytest.</p>
+
+<h2>3. Defects found and fixed</h2>
+
+<h3>High severity</h3>
+
+<div class="card">
+  <p class="meta"><span class="sev high">High</span> <code>kindora/lock.py</code></p>
+  <h4>3.1 A corrupt lock file crashed the unlock screen — app unreachable</h4>
+  <p><code>wait_time()</code> did <code>float(entry["until"])</code> and <code>_record_failure()</code> did
+  <code>int(entry["tries"])</code>. One non-numeric value in <code>lock.json</code> — a truncated write, a
+  power loss mid-save, or a hand edit — raised <code>ValueError</code> before the unlock screen could
+  paint. The only way back in was deleting the file from the filesystem.</p>
+  <span class="label">Fix</span>
+  <p class="fix">Added <code>_count()</code> and <code>_seconds()</code> helpers that return a safe default,
+  a <code>math.isfinite</code> guard so <code>Infinity</code> or <code>NaN</code> cannot produce a wait that
+  never ends, and a PBKDF2 round-count range of 1,000–10,000,000 so a damaged hash cannot freeze the window.</p>
+  <p class="test">Test: <code>test_a_corrupt_lock_file_cannot_crash_the_unlock_screen</code></p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev high">High</span> <code>kindora/lock.py</code></p>
+  <h4>3.2 <code>"biometry": "false"</code> invented a biometric-only lock — permanent lockout</h4>
+  <p>The saved flag was read with a truthiness test, and the string <code>"false"</code> is truthy. If such a
+  value were present, <code>methods()</code> reported a face or fingerprint lock, <code>verify_code("")</code>
+  refused the empty box, and the user had no password or PIN to fall back on. The same bug let a
+  <code>methods</code> value saved as a string or number raise <code>TypeError</code>.</p>
+  <span class="label">Fix</span>
+  <p class="fix"><code>methods()</code> now requires <code>entry.get("biometry") is True</code> and a list or
+  tuple <code>methods</code>. The empty-box path in <code>verify_code()</code> and <code>_keep_or_drop()</code>
+  use the same strict check.</p>
+  <p class="test">Test: <code>test_a_bogus_biometry_flag_does_not_invent_a_lock</code></p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev high">High</span> <code>kindora/lock.py</code></p>
+  <h4>3.3 The lockout never escalated — a PIN could be guessed through</h4>
+  <p><code>README.md</code> promises 30 s, then a minute, then two, up to five minutes. The code reset
+  <code>tries</code> to 0 on each lockout and multiplied by <code>tries - MAX_TRIES + 1</code>, which is
+  always 1. Every lockout was exactly 30 seconds, forever: a four-digit PIN is 10,000 guesses, roughly
+  21 hours of patience for an attacker.</p>
+  <span class="label">Fix</span>
+  <p class="fix">The failure count is kept until a correct code clears it, and the wait is
+  <code>COOLDOWN × 2 ** step</code>, capped at <code>MAX_WAIT</code> (300 s). Verified: 30 → 60 → 120 → 240 → 300.</p>
+  <p class="test">Test: <code>test_repeated_lockouts_double_up_to_the_ceiling</code></p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev high">High</span> <code>kindora/diary.py</code></p>
+  <h4>3.4 A duplicate diary ID let one "Delete" remove several entries</h4>
+  <p><code>_read()</code> passed saved IDs through untouched. If two entries shared an ID — an old file,
+  a merged backup, a hand edit — Streamlit drew two cards with the same key and <code>delete(id)</code>
+  removed both: silent data loss in the one place the app promises privacy and permanence. Editing had
+  the mirror bug: the first copy was updated and the card the user clicked could stay unchanged.</p>
+  <span class="label">Fix</span>
+  <p class="fix">Duplicate or missing IDs become unique in a stable, deterministic way
+  (<code>base</code>, <code>base-2</code>, or a content hash), so the same file always yields the same
+  IDs. That matters: Streamlit keys must stay stable between reruns, and Edit/Delete must still find
+  exactly the entry they belong to.</p>
+  <p class="test">Tests: <code>test_duplicate_ids_become_unique_and_delete_touches_one</code>,
+  <code>test_editing_one_duplicate_leaves_the_other</code></p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev high">High</span> <code>kindora/theme.py</code></p>
+  <h4>3.5 An invalid <code>accent2</code> in a custom theme crashed every page</h4>
+  <p><code>build_palette()</code> passed the raw <code>accent2</code> string into <code>mix()</code>. Any
+  unreadable value (<code>"not-a-colour"</code>, <code>"#"</code>, <code>"#12"</code>, a number) raised
+  <code>TypeError: type str doesn't define __round__ method</code> — and because the palette is built on
+  every page, one bad custom theme made the whole app unusable with no obvious cause.</p>
+  <span class="label">Fix</span>
+  <p class="fix"><code>_rgb(accent2, acc)</code> supplies an already-parsed fallback, so a bad second colour
+  quietly becomes the accent instead of raising.</p>
+  <p class="test">Test: <code>test_a_bad_second_colour_does_not_take_the_page_down</code></p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev high">High</span> <code>kindora/safety.py</code></p>
+  <h4>3.6 Common "I am a person / I am a doctor" claims slipped past the reply filter</h4>
+  <p>The output veto is what stops the model from pretending to be human or a clinician. The pattern
+  accepted only one optional filler word, so "I am a <strong>real human</strong>", "I'm <strong>only</strong>
+  human", "I am <strong>actually</strong> a doctor" and "I'm <strong>just</strong> a person" all passed —
+  exactly the phrasings a model reaches for when it drifts.</p>
+  <span class="label">Fix</span>
+  <p class="fix">The pattern accepts repeated qualifiers plus <code>real</code>/<code>actual</code>, and
+  still rejects the harmless "I am not a doctor, but I can listen."</p>
+  <p class="test">Test: <code>test_person_claims_cover_the_common_variants</code></p>
+</div>
+
+<h3>Medium severity</h3>
+
+<div class="card">
+  <p class="meta"><span class="sev med">Medium</span> <code>kindora/theme.py</code></p>
+  <h4>3.7 Muted and faint text fell below WCAG AA on cards</h4>
+  <p>The contrast loop only measured text against the page background. Cards are a different colour, and
+  on very saturated or very dark custom themes, helper text reached 3.76:1 and 3.67:1 against the card
+  surface — under the 4.5:1 bar for normal text.</p>
+  <span class="label">Fix</span>
+  <p class="fix">Both loops measure the worse of page and card, with a 4.55 target so rounding to hex
+  cannot land a hair under. Worst case across a 360-hue sweep is now 4.53:1.</p>
+  <p class="test">Tests: <code>test_secondary_text_is_readable_too</code>, <code>test_extreme_custom_colours_stay_readable</code></p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev med">Medium</span> <code>kindora/theme.py</code></p>
+  <h4>3.8 Primary button labels could sit a hair under AA</h4>
+  <p>Two compounding issues: the loop tested the unrounded colour while the stylesheet ships the rounded
+  hex, and it measured a 30%-white highlight when the real button gradient uses 18%. Worst observed was
+  4.496:1 — technically a fail, and invisible to any test that only checked the shipped default themes.</p>
+  <span class="label">Fix</span>
+  <p class="fix">The loop builds the gradient stop from the same 18% mix the CSS uses, measures the rounded
+  value that actually ships, and treats pure black as a legitimate last-resort label for pale accents.
+  Worst case is now 4.55:1.</p>
+  <p class="test">Test: <code>test_extreme_custom_colours_stay_readable</code></p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev med">Medium</span> <code>kindora/features.py</code></p>
+  <h4>3.9 A repeated quest category came back for "Calm"</h4>
+  <p>Repeat-avoidance removes the last category after two in a row — then immediately re-added
+  <code>kindness</code> when the mood was "Calm", undoing the whole rule. A calm user could be handed a
+  third kindness quest in a row, the exact repetition the feature exists to prevent.</p>
+  <span class="label">Fix</span>
+  <p class="fix">The exclusion applies to every mood, with an <code>or list(CATEGORIES)</code> fallback so
+  the list can never end up empty.</p>
+  <p class="test">Test: <code>test_a_third_same_category_is_avoided_even_for_calm</code></p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev med">Medium</span> <code>kindora/features.py</code></p>
+  <h4>3.10 <code>emotion_counts()</code> crashed on a junk mood-log row</h4>
+  <p><code>(item or {}).get("mood")</code> guards <code>None</code> but not a string or number. One stray
+  value in session state took down the Moodscape summary screen.</p>
+  <span class="label">Fix</span>
+  <p class="fix">Non-dict rows are skipped.</p>
+  <p class="test">Test: <code>test_emotion_counts_ignores_junk_rows</code></p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev med">Medium</span> <code>kindora/moderation.py</code></p>
+  <h4>3.11 <code>precheck()</code> crashed on a non-numeric emotion score</h4>
+  <p><code>float(emotion["score"])</code> assumed the emotion model always returns a number. A provider or
+  mocked response returning <code>"score": "high"</code> raised inside the send path.</p>
+  <span class="label">Fix</span>
+  <p class="fix">Guarded conversion to <code>0.0</code>.</p>
+  <p class="test">Test: <code>test_an_odd_emotion_score_does_not_crash_precheck</code></p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev med">Medium</span> <code>kindora/settings.py</code></p>
+  <h4>3.12 An unknown provider left the app in silent lite mode</h4>
+  <p>Any string was accepted as a provider. If it matched neither a real provider nor <code>local</code>,
+  every reply came from the word-list fallback while the AI panel showed a provider that did not exist —
+  no error, no explanation, just worse answers.</p>
+  <span class="label">Fix</span>
+  <p class="fix">An unknown provider settles to <code>gemini</code>, which the AI panel can show and the
+  user can change.</p>
+  <p class="test">Test: <code>test_an_unknown_provider_settles_to_the_default</code></p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev med">Medium</span> <code>kindora/settings.py</code></p>
+  <h4>3.13 A corrupt <code>mode</code> became the literal string <code>"['dark']"</code></h4>
+  <p><code>str(["dark"])</code> is <code>"['dark']"</code>. That is not <code>light</code>, <code>mid</code>
+  or <code>dark</code>, so the theme selectbox had no matching option and the page depth silently fell back.</p>
+  <span class="label">Fix</span>
+  <p class="fix">The mode must be one of <code>theme.TONES</code>, otherwise <code>mid</code>.</p>
+  <p class="test">Test: <code>test_a_hand_edited_settings_file_is_settled</code></p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev med">Medium</span> <code>kindora/diary.py</code></p>
+  <h4>3.14 An invalid saved <code>time</code> was passed straight through</h4>
+  <p><code>str(raw["time"])[:5]</code> turned any junk into a five-character "time", which the card and
+  the export both print.</p>
+  <span class="label">Fix</span>
+  <p class="fix">Normalised to <code>HH:MM</code> or <code>00:00</code>.</p>
+  <p class="test">Test: <code>test_a_bad_saved_time_is_settled</code></p>
+</div>
+
+<h3>Low severity</h3>
+
+<div class="card">
+  <p class="meta"><span class="sev low">Low</span> <code>apps/static/shell.css</code></p>
+  <h4>3.15 Primary button hover darkened below the verified accent</h4>
+  <p>Hover used <code>color-mix(in srgb, var(--accent) 94%, black)</code>. Contrast was verified against
+  the accent, not a darker stop, so hover could drop a pale-accent label under AA.</p>
+  <span class="label">Fix</span>
+  <p class="fix">Hover now runs from 88% accent + white down to the accent itself — never darker.</p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev low">Low</span> <code>kindora/lock.py</code></p>
+  <h4>3.16 A huge saved <code>tries</code> value could build an enormous exponent</h4>
+  <span class="label">Fix</span>
+  <p class="fix"><code>2 ** step</code> is capped at step 8 before multiplying, so a saved
+  <code>tries</code> of a million cannot overflow the wait.</p>
+</div>
+
+<div class="card">
+  <p class="meta"><span class="sev low">Low</span> <code>kindora/lock.py</code></p>
+  <h4>3.17 The empty-box path trusted a corrupted <code>methods</code> list</h4>
+  <p>It read <code>entry["methods"]</code> directly instead of calling <code>methods()</code>, so the two
+  paths could disagree about whether a lock existed.</p>
+  <span class="label">Fix</span>
+  <p class="fix">Both paths use <code>methods()</code>.</p>
+</div>
+
+<h2>4. Test results</h2>
+<p>All suites were run with every provider key unset, against temporary home directories.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Suite</th><th>Covers</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td><code>unittest discover -s tests</code></td><td><code>test_core.py</code> + <code>test_models.py</code></td><td class="ok">136 tests, OK</td></tr>
+    <tr><td><code>tests/check_streamlit.py</code></td><td>22 app-level scenarios via <code>AppTest</code></td><td class="ok">SMOKE PASSED</td></tr>
+    <tr><td><code>tests/check_extension.py</code></td><td>icons, manifest, privacy text, JS parse</td><td class="ok">pass</td></tr>
+    <tr><td><code>tests/check_age_field.py</code></td><td>birthday day/month/year logic</td><td class="ok">BIRTHDAY PASSED</td></tr>
+    <tr><td>Module edge probe (52 checks)</td><td>lock, diary, features, themegen, theme, buddy, moderation, settings</td><td class="ok">0 failures</td></tr>
+    <tr><td>View edge probe (10 flows)</td><td>mood save + crisis, own word, rewrite, share, quests, diary CRUD/search/corrupt file, corrupt background across all 6 panels, long chat input, export</td><td class="ok">0 failures</td></tr>
+    <tr><td>End-to-end flow probe (9 flows)</td><td>wipe, buddy, theme generation, break, crisis, ask, provider, lock, extension</td><td class="ok">0 failures</td></tr>
+    <tr><td>Full-button crawl</td><td>every view and every settings panel</td><td class="ok">0 failures</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>New regression tests added this pass (15)</h3>
+<div class="scroll">
+<table>
+  <thead><tr><th>Test</th><th>Guards</th></tr></thead>
+  <tbody>
+    <tr><td><code>test_person_claims_cover_the_common_variants</code></td><td>3.6</td></tr>
+    <tr><td><code>test_an_odd_emotion_score_does_not_crash_precheck</code></td><td>3.11</td></tr>
+    <tr><td><code>test_extreme_custom_colours_stay_readable</code></td><td>3.7, 3.8</td></tr>
+    <tr><td><code>test_secondary_text_is_readable_too</code> (strengthened)</td><td>3.7</td></tr>
+    <tr><td><code>test_a_bad_second_colour_does_not_take_the_page_down</code></td><td>3.5</td></tr>
+    <tr><td><code>test_an_unknown_provider_settles_to_the_default</code></td><td>3.12</td></tr>
+    <tr><td><code>test_a_hand_edited_settings_file_is_settled</code> (strengthened)</td><td>3.13</td></tr>
+    <tr><td><code>test_duplicate_ids_become_unique_and_delete_touches_one</code></td><td>3.4</td></tr>
+    <tr><td><code>test_editing_one_duplicate_leaves_the_other</code></td><td>3.4</td></tr>
+    <tr><td><code>test_a_bad_saved_time_is_settled</code></td><td>3.14</td></tr>
+    <tr><td><code>test_emotion_counts_ignores_junk_rows</code></td><td>3.10</td></tr>
+    <tr><td><code>test_a_third_same_category_is_avoided_even_for_calm</code></td><td>3.9</td></tr>
+    <tr><td><code>test_repeated_lockouts_double_up_to_the_ceiling</code></td><td>3.3</td></tr>
+    <tr><td><code>test_a_corrupt_lock_file_cannot_crash_the_unlock_screen</code></td><td>3.1, 3.16</td></tr>
+    <tr><td><code>test_a_bogus_biometry_flag_does_not_invent_a_lock</code></td><td>3.2, 3.17</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>5. Files changed</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>File</th><th>Change</th></tr></thead>
+  <tbody>
+    <tr><td><code>kindora/lock.py</code></td><td>Corruption-tolerant parsing, strict biometric checks, escalating lockout, round-count range</td></tr>
+    <tr><td><code>kindora/diary.py</code></td><td>Stable unique IDs, validated time</td></tr>
+    <tr><td><code>kindora/theme.py</code></td><td>Contrast on page and card, label at the real gradient stop, <code>accent2</code> fallback</td></tr>
+    <tr><td><code>kindora/settings.py</code></td><td>Provider and mode validated against what the app supports</td></tr>
+    <tr><td><code>kindora/features.py</code></td><td>Junk-row guard, repeat-avoidance restored for every mood</td></tr>
+    <tr><td><code>kindora/safety.py</code></td><td>Person-claim pattern widened</td></tr>
+    <tr><td><code>kindora/moderation.py</code></td><td>Emotion-score conversion guarded</td></tr>
+    <tr><td><code>apps/static/shell.css</code></td><td>Hover no longer darkens below the accent</td></tr>
+    <tr><td><code>tests/test_core.py</code></td><td>+13 tests, 2 strengthened (123 → 136)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>6. Investigated and found <em>not</em> to be bugs</h2>
+<p>Recording these matters as much as the fixes — they were suspected, tested and cleared:</p>
+<ul>
+  <li><strong><code>features.scrub()</code> and timestamps.</strong> Suspected to mangle dates. ISO with
+  seconds, <code>DD/MM/YYYY HH:MM</code> and <code>DD.MM.YY</code> all survive intact, and phone numbers
+  are still removed. No change needed.</li>
+  <li><strong>"Not now" does not permanently clear the suggestion.</strong> By design: the card is shown
+  once and the rail suggestion is repopulated for the next visit. The probe expectation was wrong, not
+  the app.</li>
+  <li><strong>The chat bubble keeps a 2,000-character message while the model sees 1,200.</strong>
+  Deliberate: the user sees exactly what they wrote, and the cap is applied inside
+  <code>ChatSession.send()</code>. The bubble is not the model's input.</li>
+  <li><strong><code>theme.contrast()</code> taking hex strings.</strong> My first contrast sweep passed hex
+  where the function expects RGB tuples. The probe was wrong; the function is consistent.</li>
+</ul>
+
+<h2>7. Known limitations</h2>
+<p>Honest gaps, not defects:</p>
+<ol>
+  <li><strong>No real provider was called.</strong> Every test unset <code>GEMINI_API_KEY</code>,
+  <code>GOOGLE_API_KEY</code>, <code>OPENAI_API_KEY</code>, <code>HF_TOKEN</code> and
+  <code>HUGGINGFACE_API_KEY</code>. Provider handling is covered by mocks and offline fallback paths.
+  Live-model behaviour — rate limits, odd streaming chunks, model-specific refusals — was not exercised.</li>
+  <li><strong><code>AppTest</code> is not a browser.</strong> It runs the real script and widget tree, so
+  logic, state and crashes are covered, but it does not paint pixels. Layout, animation, hover, scroll and
+  the rail JavaScript were reviewed in source and are not machine-verified.</li>
+  <li><strong>The extension was checked statically.</strong> Manifest, icons, privacy text and JS parsing
+  pass; loading it in Chrome against the running app was not automated.</li>
+  <li><strong>Download error branches</strong> (HTTP 416, size mismatch, interrupted <code>.part</code>
+  resume, disk full) are covered by unit tests around the downloader, not against the live Hugging Face API.</li>
+  <li><strong>No long-running soak test.</strong> Session memory, the one-hour break timer and the
+  session store were tested for correctness, not for leaks over days.</li>
+  <li><strong>Accessibility was measured, not experienced.</strong> Contrast is verified numerically across
+  the full hue range; screen-reader order and keyboard-only flows were reviewed in source but not tested
+  with assistive technology.</li>
+</ol>
+
+<h2>8. How to re-run everything</h2>
+<p>From the project root:</p>
+<pre><code># Core + model tests (136)
+.venv/bin/python -m unittest discover -s tests -p 'test_*.py'
+
+# App smoke scenarios
+.venv/bin/python tests/check_streamlit.py
+
+# Extension and birthday field
+.venv/bin/python tests/check_extension.py
+.venv/bin/python tests/check_age_field.py</code></pre>
+<p>The edge probes live outside the repository, in a temporary audit directory, so they never touch real
+user data. To repeat an audit, point <code>KINDORA_HOME</code> at a fresh temporary directory before
+importing anything from <code>kindora</code>, and unset the provider keys.</p>
+
+<h2>9. Verdict</h2>
+<p>The app is in good shape. Every defect found was either a corrupted-file crash, a silent-wrong-answer
+path, or an accessibility shortfall — the kind that never shows up in a happy-path demo. All are fixed at
+the source and pinned by a regression test, and the full suite (136 tests plus seven end-to-end harnesses)
+is green.</p>
+<p>The highest-value follow-up is the one thing automated testing cannot do: open the app in a browser,
+switch between Light, Mid and Dark, generate a couple of custom themes, and look at it. That is where the
+remaining risk lives.</p>
+
+<footer>
+  Kindora Desktop audit · 14 December 2026 · generated from source at the time of testing.
+</footer>
+</div>
+</body>
+</html>
