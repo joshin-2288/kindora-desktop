@@ -116,6 +116,27 @@ Get-ChildItem -Recurse -File | Unblock-File
 
 It is the same situation as on the Mac: the file was downloaded, not detected.
 
+## Host the demo on Streamlit Community Cloud
+
+The app can be deployed from GitHub to Streamlit Community Cloud for a clickable
+demo link such as `https://kindora.streamlit.app`:
+
+1. Push this repository to GitHub (`main` branch).
+2. Go to <https://share.streamlit.io>, sign in with GitHub and choose **Create app**.
+3. Pick the repository and branch, and set **Main file path** to `apps/streamlit_app.py`.
+4. The repository's `requirements.txt` is used automatically; it leaves out the
+   large `torch`/`transformers` packages, so the deploy installs quickly. Local
+   downloaded models are not available on the hosted demo; the app falls back to
+   lite mode, or uses a Gemini/OpenAI key entered in Settings or set as a secret
+   environment variable.
+5. Pick the subdomain (for example `kindora`) and deploy. Streamlit Cloud shows
+   the public URL when the app is running, and that URL can be linked from a
+   slide or document.
+
+On a hosted demo every visitor shares the container's `~/.kindora` folder, so
+treat it as a demo space: do not type real diary entries or personal details into
+a public deployment. The local app keeps that folder on your own computer.
+
 ## The buddy in your browser (optional extension)
 
 `extension/` holds a Manifest V3 extension that loads in Chrome, Edge, Brave,
@@ -224,6 +245,12 @@ replies from `kindora/persona.py`, and it says so instead of inventing an answer
 
 ## Local models
 
+Downloaded local models need the extra packages in `requirements-local.txt`:
+
+```
+python -m pip install -r requirements-local.txt
+```
+
 Open Settings → AI model. The app reads this computer's memory and CPU, marks the
 model that fits best and explains why in one sentence; a slow CPU never gets the
 largest model.
@@ -318,8 +345,9 @@ Start Kindora.command / .bat   double-click launchers for macOS / Windows
 
 ## Notes
 
-- This is a local app. It is not hosted, deployed or tunnelled, and it never opens
-  a public URL: Streamlit serves the page to this computer only.
+- By default this is a local app: Streamlit serves the page to this computer only.
+  It can optionally be hosted on Streamlit Community Cloud from the GitHub
+  repository (see above); there are no tunnels or telemetry in the app itself.
 - The look comes from `apps/static/shell.css` plus the palette in
   `kindora/theme.py`, so every screen keeps the same colours, shapes and font.
   Every theme is held inside its lightness band (light 0.86–0.88, mid-tone

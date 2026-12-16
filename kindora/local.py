@@ -4,7 +4,7 @@ from __future__ import annotations
 import threading
 from collections.abc import Iterator
 
-INSTALL_COMMAND = "python -m pip install -r requirements.txt"
+INSTALL_COMMAND = "python -m pip install -r requirements-local.txt"
 INSTALL_NOTE = "It installs transformers and torch"
 INSTALL_HINT = f"{INSTALL_COMMAND}  (installs transformers and torch)"
 

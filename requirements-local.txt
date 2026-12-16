@@ -1,0 +1,11 @@
+# Extra packages for running downloaded models on this computer.
+# Install after the base packages:
+#   python -m pip install -r requirements-local.txt
+-r requirements.txt
+
+# Hugging Face Transformers runs a downloaded model on this computer.
+transformers>=4.44
+torch>=2.2
+huggingface_hub>=0.24
+accelerate>=0.33
+sentencepiece>=0.2

@@ -3,7 +3,7 @@
 # parts of the app, so do not lower this line.
 streamlit>=1.62,<2
 
-# LangChain is the AI layer for every provider.
+# LangChain is the AI layer for every provider (Gemini, OpenAI, Vertex, HF cloud).
 langchain>=0.3
 langchain-core>=0.3
 langchain-openai>=0.2
@@ -11,12 +11,8 @@ langchain-google-genai>=2.0
 langchain-google-vertexai>=2.0
 langchain-huggingface>=0.1
 
-# Hugging Face Transformers runs a downloaded model on this computer.
-transformers>=4.44
-torch>=2.2
-huggingface_hub>=0.24
-accelerate>=0.33
-sentencepiece>=0.2
-
 # Model downloads and the internet checks.
 requests>=2.31
+
+# Local downloaded models (torch + transformers) are in requirements-local.txt.
+# They are large, so they are not installed for the hosted/demo app.
